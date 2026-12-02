@@ -40,6 +40,14 @@ jobs:
           fi
       - name: Build release App Bundle (R8 minified)
         run: ./gradlew --no-daemon bundleRelease -PversionCode=${{ github.run_number }}
+      - name: Attach release bundle to the latest pre-release
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -f keystore.properties ]; then NAME=scanviora-release.aab; else NAME=scanviora-release-unsigned.aab; fi
+          cp app/build/outputs/bundle/release/app-release.aab "$NAME"
+          gh release upload debug-latest "$NAME" --clobber
       - uses: actions/upload-artifact@v4
         with:
           name: scanviora-release-aab

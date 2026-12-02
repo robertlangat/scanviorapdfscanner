@@ -47,8 +47,9 @@ class AcceptanceTest {
     private fun page(lines: List<String>): File {
         val bmp = Bitmap.createBitmap(1240, 1754, Bitmap.Config.ARGB_8888)
         val cv = Canvas(bmp); cv.drawColor(Color.WHITE)
-        val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.BLACK; textSize = 64f }
-        lines.forEachIndexed { i, l -> cv.drawText(l, 100f, 250f + i * 120f, p) }
+        val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.BLACK; textSize = 44f }
+        lines.forEachIndexed { i, l -> cv.drawText(l, 90f, 250f + i * 110f, p) }
+        check(lines.all { p.measureText(it) < bmp.width - 180 }) { "test text wider than page" }
         val f = app.container.files.newCaptureFile()
         FileOutputStream(f).use { bmp.compress(Bitmap.CompressFormat.JPEG, 95, it) }
         return f
@@ -80,7 +81,7 @@ class AcceptanceTest {
         // Search by a phrase from the OCR text, landing on the right page
         val lib = repo.observeLibrary().first()
         val hits = repo.search("lakeside supplies", lib)
-        assertEquals("OCR page1=<${pages[0].ocrText}> lib=${lib.map { it.doc.id }} hits=$hits", 1, hits.size)
+        assertEquals("OCR page1=<${pages[0].ocrText?.replace('\n', '|')}> lib=${lib.map { it.doc.id }} hits=$hits", 1, hits.size)
         assertEquals(id, hits.single().summary.doc.id)
         assertEquals(0, hits.single().pageIndex)
 

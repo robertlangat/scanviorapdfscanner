@@ -4,7 +4,9 @@ Scanviora turns an Android phone into a portable document scanner: capture paper
 
 - **Application ID:** `com.mobitechtechnologies.scanviora` (debug builds add `.debug`)
 - **Stack:** Kotlin 2.0, Jetpack Compose + Material 3, CameraX, Room (FTS4), Coroutines/Flow, Google ML Kit on-device OCR, PDFBox-Android
-- **Min SDK** 26 · **Target/compile SDK** 35 · Gradle wrapper 8.14.3 · AGP 8.7.3 · JDK 17+
+- **Min SDK** 26 · **Target/compile SDK** 36 · Gradle wrapper 8.14.3 · AGP 8.11.1 · JDK 17+
+- **Ads:** Google AdMob (banner + interstitial) with UMP consent; debug builds use Google test ads
+- **Publishing:** see [`play-store/README.md`](play-store/README.md) for the Play Store checklist, listing text, graphics and Data safety answers
 
 ## Feature status
 
@@ -72,7 +74,7 @@ Secrets such as the Supabase service-role key and the fax provider API key live 
 - Documents live in app-private storage (`filesDir/library`); `allowBackup=false` and data-extraction rules exclude them from cloud backup and device transfer.
 - Only the transient `cache/exports` folder is exposed through the FileProvider, and it is cleared on next launch.
 - Locked documents: page images and OCR text/edits are encrypted with a key derived from the user's password; the plaintext is deleted, search rows are removed and previews show a lock. Opening one decrypts to cache for the session; it is wiped when you close the document or after 30 s in the background.
-- No analytics or crash-reporting SDKs; document content, OCR text and passwords are never logged.
+- The only third-party network SDK is Google AdMob (ads, after consent where required). Ad requests never contain document content; documents, OCR text and passwords are never uploaded or logged.
 
 ## Project layout
 

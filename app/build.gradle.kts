@@ -125,6 +125,7 @@ dependencies {
     implementation(libs.pdfbox.android)
     implementation(libs.play.services.ads)
     implementation(libs.ump)
+    implementation(libs.guava)
 
     debugImplementation(libs.androidx.compose.ui.tooling)
 

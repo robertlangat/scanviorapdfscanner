@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="500" viewBox="0 0 1024 500">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#138087"/><stop offset="1" stop-color="#0A4C50"/></linearGradient></defs>
+<rect width="1024" height="500" fill="url(#g)"/>
+<circle cx="900" cy="-40" r="260" fill="#FFFFFF" opacity="0.05"/>
+<circle cx="980" cy="520" r="200" fill="#F4A63A" opacity="0.10"/>
+<g transform="translate(40,70) scale(3.3)"><path stroke="#CFEDEA" stroke-width="3" stroke-linecap="round" fill="none" d="M30,40 L30,30 L40,30 M68,30 L78,30 L78,40 M78,68 L78,78 L68,78 M40,78 L30,78 L30,68"/>
+<path fill="#FBF8F3" d="M38,34 L62,34 L70,42 L70,74 L38,74 Z"/>
+<path fill="#D8D2C6" d="M62,34 L62,42 L70,42 Z"/>
+<path fill="#0F6E73" d="M43,47 h18 v2.6 h-18 z"/><path fill="#0F6E73" d="M43,53 h22 v2.6 h-22 z"/><path fill="#0F6E73" d="M43,65 h14 v2.6 h-14 z"/>
+<path fill="#F4A63A" d="M32,58.5 h44 v3.4 h-44 z"/></g>
+<text x="380" y="220" font-family="Inter" font-weight="800" font-size="84" fill="#FBF8F3" letter-spacing="-2">Scanviora</text>
+<text x="384" y="276" font-family="Inter" font-weight="500" font-size="30" fill="#CFEDEA">PDF scanner with offline text recognition</text>
+<g font-family="Inter" font-weight="600" font-size="24" fill="#0A4C50">
+<rect x="384" y="318" rx="22" width="118" height="44" fill="#F4A63A"/><text x="410" y="348">Scan</text>
+<rect x="516" y="318" rx="22" width="136" height="44" fill="#F4A63A"/><text x="541" y="348">Search</text>
+<rect x="666" y="318" rx="22" width="128" height="44" fill="#F4A63A"/><text x="693" y="348">Share</text>
+</g>
+</svg>

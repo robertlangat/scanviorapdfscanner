@@ -90,18 +90,19 @@ data class DocumentTagCrossRef(val documentId: Long, val tagId: Long)
  * Local full-text index. One row per page (pageIndex >= 0) plus one row for the
  * title/tags (pageIndex = -1). Locked and draft documents are never indexed.
  */
-@Fts4(notIndexed = ["docId", "pageIndex"])
+// Note: "docid" is reserved by FTS4 (alias of rowid), hence documentId.
+@Fts4(notIndexed = ["documentId", "pageIndex"])
 @Entity(tableName = "search_index")
 data class SearchEntry(
     @PrimaryKey(autoGenerate = true) @ColumnInfo(name = "rowid") val rowId: Int = 0,
-    val docId: String,
+    val documentId: String,
     val pageIndex: String,
     val title: String,
     val tags: String,
     val body: String,
 )
 
-data class SearchHitRow(val docId: String, val pageIndex: String, val snippet: String)
+data class SearchHitRow(val documentId: String, val pageIndex: String, val snippet: String)
 
 data class DocumentSummary(
     @Embedded val doc: DocumentEntity,

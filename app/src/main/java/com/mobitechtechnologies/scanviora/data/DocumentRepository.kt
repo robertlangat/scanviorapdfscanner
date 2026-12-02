@@ -279,9 +279,9 @@ class DocumentRepository(
         val d = docs.get(docId)
         if (d == null || d.locked || d.status != DocStatus.SAVED) { searchDao.deleteForDoc(docId.toString()); return }
         val tagStr = tagsFor(docId).joinToString(" ")
-        val entries = mutableListOf(SearchEntry(docId = docId.toString(), pageIndex = "-1", title = d.title, tags = tagStr, body = ""))
+        val entries = mutableListOf(SearchEntry(documentId = docId.toString(), pageIndex = "-1", title = d.title, tags = tagStr, body = ""))
         pages.forDocument(docId).forEachIndexed { i, p ->
-            if (!p.ocrText.isNullOrBlank()) entries += SearchEntry(docId = docId.toString(), pageIndex = i.toString(), title = "", tags = "", body = p.ocrText)
+            if (!p.ocrText.isNullOrBlank()) entries += SearchEntry(documentId = docId.toString(), pageIndex = i.toString(), title = "", tags = "", body = p.ocrText)
         }
         searchDao.replaceForDoc(docId.toString(), entries)
     }
@@ -293,7 +293,7 @@ class DocumentRepository(
         val rows = runCatching { searchDao.search(match) }.getOrDefault(emptyList())
         val byId = library.associateBy { it.doc.id }
         // Group by document; prefer a page hit (with text snippet) over a title hit.
-        return rows.groupBy { it.docId }.mapNotNull { (id, hits) ->
+        return rows.groupBy { it.documentId }.mapNotNull { (id, hits) ->
             val summary = byId[id.toLongOrNull()] ?: return@mapNotNull null
             if (summary.doc.locked) return@mapNotNull null
             val best = hits.firstOrNull { it.pageIndex != "-1" } ?: hits.first()

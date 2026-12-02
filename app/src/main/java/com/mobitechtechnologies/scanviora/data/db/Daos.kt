@@ -76,12 +76,12 @@ abstract class TagDao {
 @Dao
 abstract class SearchDao {
     @Insert abstract suspend fun insertAll(entries: List<SearchEntry>)
-    @Query("DELETE FROM search_index WHERE docId = :docId") abstract suspend fun deleteForDoc(docId: String)
+    @Query("DELETE FROM search_index WHERE documentId = :docId") abstract suspend fun deleteForDoc(docId: String)
     @Query("DELETE FROM search_index") abstract suspend fun clear()
 
     @Query(
         """
-        SELECT docId, pageIndex, snippet(search_index, '[', ']', '…', -1, 12) AS snippet
+        SELECT documentId, pageIndex, snippet(search_index, '[', ']', '…', -1, 12) AS snippet
         FROM search_index WHERE search_index MATCH :match LIMIT 200
         """
     )

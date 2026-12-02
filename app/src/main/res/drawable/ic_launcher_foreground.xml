@@ -1,0 +1,19 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- corner brackets (viewfinder) -->
+    <path android:strokeColor="#CFEDEA" android:strokeWidth="3" android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M30,40 L30,30 L40,30 M68,30 L78,30 L78,40 M78,68 L78,78 L68,78 M40,78 L30,78 L30,68" />
+    <!-- page with folded corner -->
+    <path android:fillColor="#FBF8F3"
+        android:pathData="M38,34 L62,34 L70,42 L70,74 L38,74 Z" />
+    <path android:fillColor="#D8D2C6"
+        android:pathData="M62,34 L62,42 L70,42 Z" />
+    <!-- text lines -->
+    <path android:fillColor="#0F6E73" android:pathData="M43,47 h18 v2.6 h-18 z" />
+    <path android:fillColor="#0F6E73" android:pathData="M43,53 h22 v2.6 h-22 z" />
+    <path android:fillColor="#0F6E73" android:pathData="M43,65 h14 v2.6 h-14 z" />
+    <!-- scan beam -->
+    <path android:fillColor="#F4A63A" android:pathData="M32,58.5 h44 v3.4 h-44 z" />
+</vector>

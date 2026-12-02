@@ -96,6 +96,11 @@ backend/      Supabase schema with RLS + share-link edge function (scaffold)
 - `app/src/test` — edge detection on synthetic skewed pages, corner ordering/rotation, filters (B&W binarization keeps text), DOCX package structure and page order, FTS query sanitizing, page-range parsing, undo/redo, AES-GCM round trip/tamper detection.
 - `app/src/androidTest/AcceptanceTest` — scan 3 pages → reorder → save → reopen from DB → OCR → find by a phrase → export searchable PDF and verify text per page in the new order; JPG/DOCX/TXT validity; password PDF refuses to open without the password; corrupt PDF/image imports fail gracefully; draft survives a simulated restart; locked docs vanish from search and come back after unlocking.
 
+**Latest results** (GitHub Actions, run 46838374245, 2 Dec 2026)
+- `testDebugUnitTest`: all JVM unit tests pass. `assembleDebug`: APK built (artifact `scanviora-debug-apk`).
+- `connectedDebugAndroidTest` on an API 34 x86_64 emulator: 6/6 pass. These use the **live** on-device components (real Room DB, ML Kit OCR, PDFBox, AES encryption); the only stand-in is that page "photos" are generated bitmaps instead of camera frames.
+- Not yet run: the manual checklist below (real camera, third-party PDF reader, printer). Cloud and fax: nothing to test, not implemented.
+
 **Manual checklist (device)**
 1. Deny camera permission → explanation screen, "Open app settings", and import still works.
 2. Start a batch, take 2 pages, swipe the app away → reopen → "Unsaved scan" card → Resume.

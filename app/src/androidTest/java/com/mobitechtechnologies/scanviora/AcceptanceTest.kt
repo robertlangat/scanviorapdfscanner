@@ -80,6 +80,7 @@ class AcceptanceTest {
         // Search by a phrase from the OCR text, landing on the right page
         val lib = repo.observeLibrary().first()
         val hits = repo.search("lakeside supplies", lib)
+        assertEquals("OCR page1=<${pages[0].ocrText}> lib=${lib.map { it.doc.id }} hits=$hits", 1, hits.size)
         assertEquals(id, hits.single().summary.doc.id)
         assertEquals(0, hits.single().pageIndex)
 

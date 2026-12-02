@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -81,6 +82,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.mobitechtechnologies.scanviora.ads.BannerAd
 import com.mobitechtechnologies.scanviora.data.SearchResult
 import com.mobitechtechnologies.scanviora.data.SortOrder
 import com.mobitechtechnologies.scanviora.data.db.DocumentSummary
@@ -172,6 +174,7 @@ fun HomeScreen(openCamera: () -> Unit, openReview: (Long) -> Unit, openViewer: (
             )
         },
         snackbarHost = { SnackbarHost(snackbar) },
+        bottomBar = { BannerAd(Modifier.navigationBarsPadding()) },
     ) { pad ->
         Box(Modifier.padding(pad).fillMaxSize()) {
             Column(Modifier.fillMaxSize()) {

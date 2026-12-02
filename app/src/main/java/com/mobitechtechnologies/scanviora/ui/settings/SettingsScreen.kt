@@ -35,6 +35,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
 import com.mobitechtechnologies.scanviora.BuildConfig
+import com.mobitechtechnologies.scanviora.ads.AdsManager
 import com.mobitechtechnologies.scanviora.cloud.Integrations
 import com.mobitechtechnologies.scanviora.data.AppSettings
 import com.mobitechtechnologies.scanviora.ocr.OcrEngine
@@ -45,7 +46,8 @@ import kotlinx.coroutines.launch
 @Composable
 fun SettingsScreen(onBack: () -> Unit) {
     val c = appContainer()
-    val activity = LocalContext.current as? FragmentActivity
+    val context = LocalContext.current
+    val activity = context as? FragmentActivity
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
     val s by c.settings.settings.collectAsState(AppSettings())
@@ -69,8 +71,19 @@ fun SettingsScreen(onBack: () -> Unit) {
             InfoCard(
                 "Documents are stored in app-private storage and excluded from device backups. Locked documents are encrypted " +
                     "with AES-256 using your password, hidden from search and shown without previews. Scanning, editing, search " +
-                    "and export work fully offline. Scanviora contains no analytics or ad SDKs."
+                    "and export work fully offline. Your documents and their text are never uploaded and never shared with advertisers."
             )
+
+            SectionLabel("Ads")
+            InfoCard(
+                "Scanviora is free and shows ads from Google AdMob. Ads may use your device's advertising ID and, " +
+                    "where you've agreed, personalize ads. You can reset or delete the advertising ID in Android Settings › Privacy › Ads."
+            )
+            val privacyRequired by AdsManager.privacyOptionsRequired.collectAsState()
+            if (privacyRequired && activity != null) OutlinedButton(onClick = { AdsManager.showPrivacyOptions(activity) }) { Text("Ad privacy choices") }
+            OutlinedButton(onClick = {
+                runCatching { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(PRIVACY_POLICY_URL))) }
+            }) { Text("Privacy policy") }
 
             SectionLabel("Text recognition")
             ToggleRow("Recognize text automatically", "Run OCR on every page after saving", s.autoOcr) { scope.launch { c.settings.setAutoOcr(it) } }
@@ -108,3 +121,5 @@ private fun ToggleRow(title: String, subtitle: String, checked: Boolean, onChang
 private fun InfoCard(text: String) {
     Card(Modifier.fillMaxWidth().padding(vertical = 6.dp)) { Text(text, Modifier.padding(12.dp), style = MaterialTheme.typography.bodyMedium) }
 }
+
+const val PRIVACY_POLICY_URL = "https://robertlangat.github.io/scanviorapdfscanner/privacy-policy.html"

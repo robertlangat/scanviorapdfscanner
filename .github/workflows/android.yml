@@ -21,7 +21,32 @@ jobs:
       - name: Unit tests
         run: ./gradlew --no-daemon testDebugUnitTest
       - name: Build debug APK
-        run: ./gradlew --no-daemon assembleDebug
+        run: ./gradlew --no-daemon assembleDebug -PversionCode=${{ github.run_number }}
+      - name: 16 KB page-size check (native libraries)
+        run: python3 scripts/check_16kb.py app/build/outputs/apk/debug/app-debug.apk
+      - name: Release bundle signing setup (only if secrets are configured)
+        env:
+          KEYSTORE_B64: ${{ secrets.SCANVIORA_KEYSTORE_BASE64 }}
+          STORE_PW: ${{ secrets.SCANVIORA_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.SCANVIORA_KEY_ALIAS }}
+          KEY_PW: ${{ secrets.SCANVIORA_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > upload.jks
+            printf 'storeFile=upload.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "$STORE_PW" "$KEY_ALIAS" "$KEY_PW" > keystore.properties
+            echo "Release bundle will be signed with the upload key."
+          else
+            echo "No signing secrets: building an UNSIGNED bundle (R8 check only)."
+          fi
+      - name: Build release App Bundle (R8 minified)
+        run: ./gradlew --no-daemon bundleRelease -PversionCode=${{ github.run_number }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scanviora-release-aab
+          path: app/build/outputs/bundle/release/app-release.aab
+      - name: Remove signing material
+        if: always()
+        run: rm -f upload.jks keystore.properties
       - name: Publish debug APK (stable download link)
         if: github.event_name == 'push'
         env:

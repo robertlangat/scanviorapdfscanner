@@ -22,13 +22,14 @@ val keystoreProps = Properties().apply {
 
 android {
     namespace = "com.mobitechtechnologies.scanviora"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.mobitechtechnologies.scanviora"
         minSdk = 26
-        targetSdk = 35
-        versionCode = 1
+        targetSdk = 36
+        // Play requires a higher versionCode for every upload. CI passes -PversionCode=<run number>.
+        versionCode = (project.findProperty("versionCode") as String?)?.toIntOrNull() ?: 1
         versionName = "1.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { useSupportLibrary = true }
@@ -37,6 +38,15 @@ android {
         buildConfigField("String", "CLOUD_ANON_KEY", "\"${cfg("SCANVIORA_CLOUD_ANON_KEY")}\"")
         buildConfigField("Boolean", "FAX_ENABLED", cfg("SCANVIORA_FAX_ENABLED").ifEmpty { "false" })
     }
+
+    // AdMob. Debug builds always use Google's public TEST ids: tapping your own live ads
+    // while testing can get the AdMob account suspended for invalid traffic.
+    val admobAppId = "ca-app-pub-8306955081407788~4499492407"
+    val admobBanner = "ca-app-pub-8306955081407788/9413119765"
+    val admobInterstitial = "ca-app-pub-8306955081407788/4543724438"
+    val testAppId = "ca-app-pub-3940256099942544~3347511713"
+    val testBanner = "ca-app-pub-3940256099942544/9214589741"
+    val testInterstitial = "ca-app-pub-3940256099942544/1033173712"
 
     signingConfigs {
         if (keystoreProps.getProperty("storeFile") != null) {
@@ -53,8 +63,14 @@ android {
         debug {
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
+            manifestPlaceholders["admobAppId"] = testAppId
+            buildConfigField("String", "ADMOB_BANNER_ID", "\"$testBanner\"")
+            buildConfigField("String", "ADMOB_INTERSTITIAL_ID", "\"$testInterstitial\"")
         }
         release {
+            manifestPlaceholders["admobAppId"] = admobAppId
+            buildConfigField("String", "ADMOB_BANNER_ID", "\"$admobBanner\"")
+            buildConfigField("String", "ADMOB_INTERSTITIAL_ID", "\"$admobInterstitial\"")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -107,6 +123,8 @@ dependencies {
     implementation(libs.kotlinx.coroutines.play.services)
     implementation(libs.mlkit.text.recognition)
     implementation(libs.pdfbox.android)
+    implementation(libs.play.services.ads)
+    implementation(libs.ump)
 
     debugImplementation(libs.androidx.compose.ui.tooling)
 

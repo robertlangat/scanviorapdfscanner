@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
+import com.mobitechtechnologies.scanviora.ads.AdsManager
 import com.mobitechtechnologies.scanviora.ui.ScanvioraNavHost
 import com.mobitechtechnologies.scanviora.ui.theme.ScanvioraTheme
 
@@ -35,6 +36,7 @@ class MainActivity : FragmentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val container = (application as ScanvioraApp).container
+        AdsManager.gatherConsentAndInit(this)
         setContent {
             ScanvioraTheme {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {

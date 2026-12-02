@@ -4,7 +4,7 @@
 
     <uses-feature android:name="android.hardware.camera.any" android:required="false" />
     <uses-permission android:name="android.permission.CAMERA" />
-    <!-- INTERNET is only used by opt-in cloud sync / fax once configured. -->
+    <!-- INTERNET: ads (AdMob) and, once configured, opt-in cloud sync / fax. Documents are never uploaded unless the user signs in to sync. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
     <application
@@ -18,6 +18,10 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Scanviora"
         tools:targetApi="31">
+
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="${admobAppId}" />
 
         <activity
             android:name=".MainActivity"

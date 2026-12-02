@@ -3,6 +3,7 @@
 package com.mobitechtechnologies.scanviora.ui.export
 
 import android.net.Uri
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -57,6 +58,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import com.mobitechtechnologies.scanviora.ads.AdsManager
 import com.mobitechtechnologies.scanviora.cloud.Integrations
 import com.mobitechtechnologies.scanviora.core.FileNames
 import com.mobitechtechnologies.scanviora.core.PageSelection
@@ -93,6 +95,11 @@ fun ExportScreen(docId: Long, onBack: () -> Unit) {
     var password by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf<String?>(null) }
     var pendingSave by remember { mutableStateOf<ExportResult?>(null) }
+    var exported by remember { mutableStateOf(false) }
+    val activity = context as? android.app.Activity
+    // Natural break: an interstitial may show when leaving after a finished export (frequency-capped).
+    fun leave() { if (exported && activity != null) AdsManager.showInterstitialThen(activity, onBack) else onBack() }
+    BackHandler { leave() }
     LaunchedEffect(doc?.title) { if (fileName == null) doc?.let { fileName = FileNames.sanitize(it.title) } }
 
     val isPdf = format == ExportFormat.PDF || format == ExportFormat.SEARCHABLE_PDF
@@ -104,6 +111,7 @@ fun ExportScreen(docId: Long, onBack: () -> Unit) {
         if (uri == null) return
         scope.launch {
             val ok = withContext(Dispatchers.IO) { runCatching { ShareHelper.copyTo(context, r.saveFile, uri) }.isSuccess }
+            if (ok) exported = true
             snackbar.showSnackbar(if (ok) "Saved" else "Couldn't save to that location")
         }
     }
@@ -144,7 +152,7 @@ fun ExportScreen(docId: Long, onBack: () -> Unit) {
         topBar = {
             TopAppBar(
                 title = { Text("Export & share") },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
+                navigationIcon = { IconButton(onClick = { leave() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
             )
         },
         snackbarHost = { SnackbarHost(snackbar) },
@@ -202,7 +210,7 @@ fun ExportScreen(docId: Long, onBack: () -> Unit) {
                 SectionLabel("Send")
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(enabled = busy == null && pages.isNotEmpty(), onClick = {
-                        scope.launch { build()?.let { r -> ShareHelper.share(context, r.files, r.mime, fileName ?: "Scan") } }
+                        scope.launch { build()?.let { r -> ShareHelper.share(context, r.files, r.mime, fileName ?: "Scan"); exported = true } }
                     }) { Icon(Icons.Filled.Share, null); Spacer(Modifier.padding(3.dp)); Text("Share") }
                     OutlinedButton(enabled = busy == null && pages.isNotEmpty(), onClick = {
                         scope.launch {
@@ -210,7 +218,7 @@ fun ExportScreen(docId: Long, onBack: () -> Unit) {
                         }
                     }) { Icon(Icons.Filled.Save, null); Spacer(Modifier.padding(3.dp)); Text("Save to device") }
                     OutlinedButton(enabled = busy == null && pages.isNotEmpty(), onClick = {
-                        scope.launch { build(forPrint = true)?.let { r -> PrintHelper.printPdf(context, r.saveFile, fileName ?: "Scanviora") } }
+                        scope.launch { build(forPrint = true)?.let { r -> PrintHelper.printPdf(context, r.saveFile, fileName ?: "Scanviora"); exported = true } }
                     }) { Icon(Icons.Filled.Print, null); Spacer(Modifier.padding(3.dp)); Text("Print") }
                     OutlinedButton(enabled = false, onClick = {}) { Icon(Icons.Filled.Fax, null); Spacer(Modifier.padding(3.dp)); Text("Fax") }
                 }

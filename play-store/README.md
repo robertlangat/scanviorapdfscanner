@@ -31,7 +31,7 @@ The next push produces a **signed** `app-release.aab` in the workflow run's Arti
 
 ## 5. Play Console
 1. **Create app**: name *Scanviora – PDF Scanner*, default language English, App, Free.
-2. **Store listing**: text from `listing.md`; graphics from `graphics/` (icon 512×512, feature graphic 1024×500). Add **at least 2 phone screenshots**. Take them on your phone: home with a few scans, crop screen, viewer, export screen.
+2. **Store listing**: text from `listing.md`; graphics from `graphics/` (icon 512×512, feature graphic 1024×500). Phone screenshots: upload the 5 PNGs in `screenshots/` (1080×1920, 9:16).
 3. **App content**: answer using `data-safety.md` (privacy policy URL, ads = Yes, advertising ID = Yes, Data safety table, target audience 18+, content rating questionnaire, app access = no login).
 4. **Testing**: upload the signed `.aab` to **Internal testing** first and install it from Play on your phone.
    If your developer account is a **personal** account created after Nov 2023, Google requires a **closed test with at least 12 testers opted in for 14 continuous days** before you can apply for production. Check the Dashboard in Play Console for the exact requirement on your account.
@@ -47,6 +47,6 @@ The next push produces a **signed** `app-release.aab` in the workflow run's Arti
 | Consent (GDPR/US states) via UMP, "Ad privacy choices" in Settings | Done in app; publish messages in AdMob |
 | Privacy policy | Written; needs your email + GitHub Pages switched on |
 | Listing text, icon, feature graphic | Done (`listing.md`, `graphics/`) |
-| Phone screenshots | You take them |
+| Phone screenshots | Done (`screenshots/`, 5 × 1080×1920) |
 | Data safety / content rating / ads answers | Prepared in `data-safety.md` |
 | app-ads.txt | Needs your developer website |

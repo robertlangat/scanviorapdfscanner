@@ -426,6 +426,82 @@ def previews():
         for t in ts:
             frame_at(fn, t, dur).save(f"preview/{name}_{t}.jpg", quality=85)
 
+
+# ---------- store screenshots ----------
+def mini_doc(kind, w, h):
+    im = Image.new("RGBA", (w, h), PAPER + (255,)); d = ImageDraw.Draw(im)
+    if kind == "invoice":
+        return DOC.resize((w, int(w * 700 / 520))).crop((0, 0, w, h))
+    if kind == "receipt":
+        d.rectangle((0, 0, w, h), fill=(237, 231, 221))
+        rw = int(w * 0.55); x0 = (w - rw) // 2
+        d.rectangle((x0, 8, x0 + rw, h), fill=PAPER)
+        d.text((w / 2, 28), "RECEIPT", font=font("Bold", 16), fill=INK, anchor="mm")
+        for i in range(8):
+            y = 52 + i * 22
+            d.rectangle((x0 + 12, y, x0 + rw * (0.55 if i % 2 else 0.7), y + 6), fill=LINE)
+            d.rectangle((x0 + rw - 40, y, x0 + rw - 12, y + 6), fill=GREY)
+        return im
+    if kind == "certificate":
+        d.rectangle((6, 6, w - 7, h - 7), outline=SAFFRON, width=4)
+        d.rectangle((14, 14, w - 15, h - 15), outline=LAGOON, width=2)
+        d.text((w / 2, 50), "CERTIFICATE", font=font("ExtraBold", 18), fill=LAGOON, anchor="mm")
+        d.text((w / 2, 76), "of title", font=font("Medium", 14), fill=GREY, anchor="mm")
+        for i in range(3):
+            d.rectangle((w * 0.2, 105 + i * 22, w * 0.8, 111 + i * 22), fill=LINE)
+        d.ellipse((w / 2 - 22, h - 70, w / 2 + 22, h - 26), outline=CORAL, width=4)
+        return im
+    # notes
+    for i in range(9):
+        y = 40 + i * 24
+        d.line((10, y, w - 10, y), fill=(200, 222, 230), width=2)
+    d.line((34, 0, 34, h), fill=(240, 170, 160), width=2)
+    for i, ww in enumerate([0.7, 0.55, 0.8, 0.4, 0.65]):
+        d.line((44, 34 + i * 24, 44 + (w - 60) * ww, 30 + i * 24), fill=(40, 70, 140), width=3)
+    return im
+
+def scene_library(t, dur):
+    fr = BG.copy()
+    caption(fr, t, "All your scans,\norganized.", "Folders, tags, favorites", y=110)
+    scr = Image.new("RGBA", (SW, SH), PAPER + (255,))
+    app_bar(scr)
+    d = ImageDraw.Draw(scr)
+    d.rounded_rectangle((28, 170, SW - 28, 250), 40, outline=GREY, width=3)
+    d.ellipse((56, 194, 84, 222), outline=INK, width=4); d.line((80, 218, 92, 230), fill=INK, width=4)
+    d.text((110, 210), "Search titles, tags and text", font=font("Medium", 28), fill=GREY, anchor="lm")
+    x = 28
+    for i, lab in enumerate(["All", "Favorites", "Receipts", "#tax"]):
+        x = chip(d, x, 275, lab, i == 0, size=24)
+    d.text((32, 365), "RECENT SCANS", font=font("Bold", 22), fill=LAGOON)
+    cards = [("Invoice – Lakeside", "3 pg · 02/12/26", False, "invoice"), ("Receipts – March", "5 pg · 28/11/26", True, "receipt"),
+             ("Land certificate", "2 pg · 20/11/26", True, "certificate"), ("Meeting notes", "1 pg · 18/11/26", False, "notes")]
+    cw, chh = (SW - 28 * 2 - 20) // 2, 360
+    for i, (title, meta, fav, kind) in enumerate(cards):
+        cx = 28 + (i % 2) * (cw + 20); cy = 405 + (i // 2) * (chh + 20)
+        d.rounded_rectangle((cx, cy, cx + cw, cy + chh), 22, fill=(244, 239, 231))
+        d.rounded_rectangle((cx, cy, cx + cw, cy + 250), 22, fill=(237, 231, 221))
+        scr.alpha_composite(mini_doc(kind, cw - 70, 230), (cx + 35, cy + 20))
+        d = ImageDraw.Draw(scr)
+        hx, hy = cx + cw - 44, cy + 32
+        if fav: d.text((hx, hy), "♥", font=ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 34), fill=CORAL, anchor="mm")
+        d.text((cx + 18, cy + 270), title, font=font("SemiBold", 25), fill=INK)
+        d.text((cx + 18, cy + 308), meta, font=font("Regular", 21), fill=GREY)
+    # Scan FAB
+    fx, fy = SW - 260, SH - 112
+    d.rounded_rectangle((fx, fy, fx + 210, fy + 88), 28, fill=SAFFRON)
+    d.rounded_rectangle((fx + 34, fy + 28, fx + 62, fy + 60), 5, outline=INK, width=4)
+    d.line((fx + 28, fy + 44, fx + 68, fy + 44), fill=INK, width=4)
+    d.text((fx + 84, fy + 44), "Scan", font=font("Bold", 32), fill=INK, anchor="lm")
+    place_phone(fr, scr, 1.0, rise=False)
+    return fr
+
+def screenshots():
+    os.makedirs("screenshots", exist_ok=True)
+    shots = [("1-library", scene_library, 5.0, 3.0), ("2-scan", scene_scan, 5.0, 1.35), ("3-clean", scene_clean, 4.0, 3.2),
+             ("4-search", scene_search, 4.5, 3.6), ("5-export", scene_export, 4.5, 3.6)]
+    for name, fn, dur, t in shots:
+        fn(t, dur).convert("RGB").save(f"screenshots/scanviora-{name}.png", optimize=True)
+
 if __name__ == "__main__":
     os.chdir(os.path.dirname(os.path.abspath(__file__)))
-    render() if sys.argv[1:] == ["render"] else previews()
+    {"render": render, "screenshots": screenshots}.get((sys.argv[1:] or ["frames"])[0], previews)()
